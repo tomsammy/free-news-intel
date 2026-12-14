@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free News Intelligence — Tech + Finance</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050807;--panel:#0c1210;--panel-hover:#111a17;--text:#eef8f0;--text-muted:#a8b8ad;--text-dim:#7a8a83;--line:#1b2b22;--line-hover:#2a3f34;--accent:#4ade80;--danger:#f87171;--warning:#fbbf24;--info:#60a5fa;--purple:#c084fc;--orange:#fb923c;--radius:8px;--shadow:0 4px 24px rgba(0,0,0,.4)}
+@media(prefers-color-scheme:light){:root{--bg:#f5faf7;--panel:#fff;--panel-hover:#edf5f0;--text:#0d1a13;--text-muted:#4a6a5a;--text-dim:#7a9a8a;--line:#d0e0d8;--line-hover:#b8d0c0;--accent:#16a34a;--shadow:0 4px 24px rgba(13,26,19,.1)}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.app{display:grid;grid-template-rows:auto 1fr auto;min-height:100vh}
+header{position:sticky;top:0;z-index:100;background:var(--bg);border-bottom:1px solid var(--line)}
+.header-inner{max-width:1400px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
+.brand svg{width:26px;height:26px;color:var(--accent)}
+.tabs{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.tab{padding:8px 14px;border-radius:6px;font-size:13px;font-weight:500;color:var(--text-muted);background:transparent;border:1px solid transparent;cursor:pointer}
+.tab:hover{color:var(--text);background:var(--panel)}
+.tab.active{color:var(--accent);background:rgba(74,222,128,.1);border-color:var(--accent)}
+.src-pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;padding:4px 10px;border-radius:20px;border:1px solid var(--line);color:var(--text-muted)}
+.src-pill .dot{width:7px;height:7px;border-radius:50%;background:var(--text-dim)}
+.src-pill.ok .dot{background:var(--accent)}.src-pill.err .dot{background:var(--danger)}.src-pill.loading .dot{background:var(--warning)}
+main{max-width:1400px;margin:0 auto;padding:20px;width:100%}
+.sources-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.source-card{flex:1;min-width:280px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;font-size:12px}
+.source-card strong{display:block;font-size:13px;margin-bottom:2px}
+.source-card span{color:var(--text-dim)}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;align-items:center}
+input[type=search]{background:var(--panel);border:1px solid var(--line);color:var(--text);padding:8px 12px;border-radius:6px;font-size:13px;font-family:inherit}
+input:focus{border-color:var(--accent);outline:none}
+button.primary{background:var(--accent);color:#04170c;border:none;padding:9px 18px;border-radius:6px;font-weight:600;font-size:13px;cursor:pointer}
+button.primary:disabled{opacity:.5;cursor:wait}
+button.secondary{background:var(--panel);color:var(--text);border:1px solid var(--line);padding:9px 14px;border-radius:6px;font-size:13px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px;display:flex;flex-direction:column;gap:10px}
+.card:hover{border-color:var(--line-hover);box-shadow:var(--shadow)}
+.meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px}
+.src{font-weight:600;color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase}
+.time{color:var(--text-dim)}
+.points{font-family:'JetBrains Mono',monospace;color:var(--orange);font-weight:600}
+h3.title{font-size:14.5px;font-weight:600;line-height:1.4}
+.snippet{font-size:13px;color:var(--text-muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card-footer{display:flex;align-items:center;justify-content:space-between;padding-top:8px;border-top:1px solid var(--line);font-size:11px}
+.tag{padding:2px 8px;border-radius:4px;font-size:10px;font-weight:600;background:var(--line);color:var(--text-muted);text-transform:uppercase}
+.tag.ticker{background:rgba(96,165,250,.15);color:var(--info)}
+.tag.hn{background:rgba(251,146,60,.15);color:var(--orange)}
+.btn{padding:5px 10px;border-radius:4px;font-size:11px;border:1px solid var(--line);background:transparent;color:var(--text-muted);cursor:pointer}
+.btn:hover{border-color:var(--accent);color:var(--accent);text-decoration:none}
+.quotes{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:18px}
+.quote{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.quote .sym{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:14px}
+.quote .price{font-size:22px;font-weight:700;margin:4px 0;font-family:'JetBrains Mono',monospace}
+.quote .chg{font-size:12px;font-weight:600;padding:2px 8px;border-radius:4px;display:inline-block}
+.chg.up{background:rgba(74,222,128,.15);color:var(--accent)}
+.chg.down{background:rgba(248,113,113,.15);color:var(--danger)}
+.quote .sub{font-size:11px;color:var(--text-dim);margin-top:4px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:18px}
+.panel-title{font-size:14px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.panel-title .n{margin-left:auto;font-size:11px;background:rgba(74,222,128,.12);color:var(--accent);padding:2px 8px;border-radius:4px}
+.skel{background:linear-gradient(90deg,var(--panel) 25%,var(--line) 50%,var(--panel) 75%);background-size:200% 100%;animation:sh 1.2s infinite;border-radius:4px;min-height:14px}
+@keyframes sh{to{background-position:-200% 0}}
+.empty{text-align:center;padding:50px 20px;color:var(--text-dim)}
+.empty h3{color:var(--text);margin-bottom:6px}
+footer{border-top:1px solid var(--line);padding:16px;text-align:center;color:var(--text-dim);font-size:12px}
+.toast-wrap{position:fixed;bottom:20px;right:20px;z-index:200;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--info);border-radius:8px;padding:10px 14px;font-size:13px;box-shadow:var(--shadow);max-width:340px}
+.toast.err{border-left-color:var(--danger)}.toast.ok{border-left-color:var(--accent)}
+.hint{font-size:12px;color:var(--text-dim);margin-bottom:14px}
+kbd{font-family:'JetBrains Mono',monospace;background:var(--line);padding:1px 6px;border-radius:4px;font-size:11px}
+@media(max-width:640px){.grid{grid-template-columns:1fr}main{padding:14px}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useCallback} = React;
+const HN_BASE='https://hacker-news.firebaseio.com/v0';
+const HN_ALGOLIA='https://hn.algolia.com/api/v1';
+const TT_BASE='https://api.tickertick.com';
+const YQ=['https://query1.finance.yahoo.com','https://query2.finance.yahoo.com'];
+const PROXY=u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u);
+async function jget(url,opts={}){const r=await fetch(url,{headers:{'Accept':'application/json'},...opts});if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}
+let lastTT=0;
+async function ttGet(path){const gap=Date.now()-lastTT;if(gap<7000)await new Promise(r=>setTimeout(r,7000-gap));lastTT=Date.now();return jget(TT_BASE+path);}
+async function hnItems(ids,n){const out=[];for(const id of ids.slice(0,n)){try{const it=await jget(`${HN_BASE}/item/${id}.json`);if(it&&!it.deleted)out.push(it);}catch(e){}if(out.length>=n)break;}return out;}
+async function yahooChart(sym){const path=`/v8/finance/chart/${encodeURIComponent(sym)}?interval=1d&range=2d`;for(const b of YQ){try{return await jget(b+path);}catch(e){}}for(const b of YQ){try{return await jget(PROXY(b+path));}catch(e){}}throw new Error('quote failed '+sym);}
+function relTime(ts){const ms=ts<1e12?ts*1000:ts;const d=Date.now()-ms,m=Math.floor(d/6e4),h=Math.floor(d/36e5),dd=Math.floor(d/864e5);if(m<1)return 'just now';if(m<60)return m+'m ago';if(h<24)return h+'h ago';if(dd<7)return dd+'d ago';return new Date(ms).toLocaleDateString();}
+const WATCH=['AAPL','MSFT','NVDA','TSLA','SPY','BTC-USD'];
+const TT_FEEDS=[{label:'All market news',q:'z:all'},{label:'AAPL',q:'z:aapl'},{label:'NVDA',q:'z:nvda'},{label:'TSLA',q:'z:tsla'},{label:'SPY / macro',q:'z:spy'}];
+function App(){
+const [tab,setTab]=useState('tech');
+const [hnKind,setHnKind]=useState('topstories');
+const [hn,setHn]=useState([]);const [hnL,setHnL]=useState(false);
+const [ttQ,setTtQ]=useState(TT_FEEDS[0]);const [tt,setTt]=useState([]);const [ttL,setTtL]=useState(false);
+const [quotes,setQuotes]=useState({});const [qL,setQL]=useState(false);
+const [q,setQ]=useState('');const [res,setRes]=useState(null);const [sL,setSL]=useState(false);
+const [st,setSt]=useState({hn:'loading',tt:'loading',y:'loading'});
+const [toasts,setToasts]=useState([]);
+const toast=useCallback((msg,kind='info')=>{const id=Date.now()+Math.random();setToasts(p=>[...p,{id,msg,kind}]);setTimeout(()=>setToasts(p=>p.filter(t=>t.id!==id)),4500);},[]);
+const loadHN=useCallback(async(kind)=>{setHnL(true);setSt(s=>({...s,hn:'loading'}));try{const ids=await jget(`${HN_BASE}/${kind||hnKind}.json`);const items=await hnItems(ids,24);setHn(items);setSt(s=>({...s,hn:'ok'}));}catch(e){setSt(s=>({...s,hn:'err'}));toast('HN failed: '+e.message,'err');}finally{setHnL(false);};},[hnKind,toast]);
+const loadTT=useCallback(async(feed)=>{const f=feed||ttQ;setTtL(true);setSt(s=>({...s,tt:'loading'}));try{const d=await ttGet(`/feed?q=${encodeURIComponent(f.q)}&n=30`);setTt(d.stories||[]);setSt(s=>({...s,tt:'ok'}));}catch(e){setSt(s=>({...s,tt:'err'}));toast('TickerTick throttled — wait 30s','err');}finally{setTtL(false);};},[ttQ,toast]);
+const loadQ=useCallback(async()=>{setQL(true);setSt(s=>({...s,y:'loading'}));const out={};for(const s of WATCH){try{const d=await yahooChart(s);const m=d.chart.result[0].meta;const qq=d.chart.result[0].indicators.quote[0];const closes=(qq.close||[]).filter(x=>x!=null);const prev=m.chartPreviousClose||m.previousClose||closes[closes.length-2];const price=m.regularMarketPrice;out[s]={price,prev,chg:price-prev,pct:(price-prev)/prev*100,name:m.longName||m.shortName||s,cur:m.currency||'USD'};}catch(e){out[s]={err:true};}}setQuotes(out);const ok=Object.values(out).some(v=>!v.err);setSt(s=>({...s,y:ok?'ok':'err'}));setQL(false);if(!ok)toast('Yahoo blocked — proxy also failed','err');},[toast]);
+useEffect(()=>{loadHN('topstories');loadTT(TT_FEEDS[0]);loadQ();},[]);
+const doSearch=async(e)=>{e&&e.preventDefault();if(!q.trim())return;setSL(true);try{const a=await jget(`${HN_ALGOLIA}/search?query=${encodeURIComponent(q)}&tags=story&hitsPerPage=12`).catch(()=>({hits:[]}));let ttRes=[];try{const d=await ttGet(`/feed?q=${encodeURIComponent(q)}&n=12`);ttRes=d.stories||[];}catch(err){toast('TickerTick search throttled — HN only','err');}setRes({hn:a.hits||[],tt:ttRes});}catch(err){toast('Search failed','err');}finally{setSL(false);}};
+return (<div className="app">
+<header><div className="header-inner">
+<div className="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Free News Intel</div>
+<div className="tabs">
+<button className={'tab'+(tab==='tech'?' active':'')} onClick={()=>setTab('tech')}>Tech</button>
+<button className={'tab'+(tab==='finance'?' active':'')} onClick={()=>setTab('finance')}>Finance news</button>
+<button className={'tab'+(tab==='markets'?' active':'')} onClick={()=>setTab('markets')}>Markets</button>
+<button className={'tab'+(tab==='search'?' active':'')} onClick={()=>setTab('search')}>Search</button>
+</div></div></header>
+<main>
+<div className="sources-bar">
+<div className="source-card"><strong>HackerNews/API ★13.5k</strong><span>Official HN API, no key · </span><a href="https://github.com/HackerNews/API" target="_blank" rel="noreferrer">github.com/HackerNews/API</a><div style={{marginTop:6}}><span className={'src-pill '+st.hn}><span className="dot"/>{st.hn}</span></div></div>
+<div className="source-card"><strong>ranaroussi/yfinance ★26.2k</strong><span>Yahoo public endpoints, no key · </span><a href="https://github.com/ranaroussi/yfinance" target="_blank" rel="noreferrer">github.com/ranaroussi/yfinance</a><div style={{marginTop:6}}><span className={'src-pill '+st.y}><span className="dot"/>{st.y}</span></div></div>
+<div className="source-card"><strong>hczhu/TickerTick-API ★145</strong><span>Free stock news, 10 req/min · </span><a href="https://github.com/hczhu/TickerTick-API" target="_blank" rel="noreferrer">github.com/hczhu/TickerTick-API</a><div style={{marginTop:6}}><span className={'src-pill '+st.tt}><span className="dot"/>{st.tt}</span></div></div>
+</div>
+{tab==='tech' && (<div>
+<div className="controls">{[['topstories','Top'],['newstories','New'],['beststories','Best'],['showstories','Show HN'],['askstories','Ask HN']].map(([v,l])=>(<button key={v} className={hnKind===v?'primary':'secondary'} onClick={()=>{setHnKind(v);loadHN(v);}}>{l}</button>))}<button className="secondary" onClick={()=>loadHN()} disabled={hnL}>{hnL?'Loading…':'Refresh'}</button></div>
+<div className="panel"><div className="panel-title">Hacker News — {hnKind}<span className="n">{hn.length} stories</span></div>
+<div className="hint">Direct from <kbd>hacker-news.firebaseio.com/v0</kbd>, no key.</div>
+{hnL&&hn.length===0?<div className="grid">{[...Array(6)].map((_,i)=><div key={i} className="card"><div className="skel" style={{height:18}}/><div className="skel"/><div className="skel" style={{width:'60%'}}/></div>)}</div>
+:hn.length===0?<div className="empty"><h3>No stories</h3><p>HN fetch failed.</p></div>
+:<div className="grid">{hn.map(it=>(<div className="card" key={it.id}><div className="meta"><span className="src">HN</span><span className="points">▲ {it.score||0}</span><span className="time">by {it.by} · {relTime(it.time)}</span><span className="tag hn">{it.type}</span></div><h3 className="title"><a href={it.url||`https://news.ycombinator.com/item?id=${it.id}`} target="_blank" rel="noreferrer">{it.title}</a></h3><div className="card-footer"><span className="time">{it.descendants||0} comments</span><div><a className="btn" href={`https://news.ycombinator.com/item?id=${it.id}`} target="_blank" rel="noreferrer">Discuss</a> {it.url&&<span> </span>}{it.url&&<a className="btn" href={it.url} target="_blank" rel="noreferrer">Open</a>}</div></div></div>))}</div>}
+</div></div>)}
+{tab==='finance' && (<div>
+<div className="controls">{TT_FEEDS.map(f=><button key={f.q} className={ttQ.q===f.q?'primary':'secondary'} onClick={()=>{setTtQ(f);loadTT(f);}}>{f.label}</button>)}<button className="secondary" onClick={()=>loadTT()} disabled={ttL}>{ttL?'Loading… (7s throttle)':'Refresh'}</button></div>
+<div className="panel"><div className="panel-title">TickerTick feed — {ttQ.label}<span className="n">{tt.length} stories</span></div>
+<div className="hint">Direct from <kbd>api.tickertick.com/feed?q={ttQ.q}&amp;n=30</kbd>. 10 req/min limit — UI throttles to 1 per 7s.</div>
+{ttL&&tt.length===0?<div className="grid">{[...Array(6)].map((_,i)=><div key={i} className="card"><div className="skel" style={{height:18}}/><div className="skel"/><div className="skel" style={{width:'60%'}}/></div>)}</div>
+:tt.length===0?<div className="empty"><h3>No stories</h3><p>Throttled — wait 30s and refresh.</p></div>
+:<div className="grid">{tt.map(s=>(<div className="card" key={s.id}><div className="meta"><span className="src">{s.site}</span><span className="time">{relTime(s.time)}</span>{(s.tags||[]).slice(0,3).map(t=><span key={t} className="tag ticker">{t}</span>)}</div><h3 className="title"><a href={s.url} target="_blank" rel="noreferrer">{s.title}</a></h3><div className="snippet">{s.description}</div><div className="card-footer"><span className="time">{s.site}</span><a className="btn" href={s.url} target="_blank" rel="noreferrer">Open</a></div></div>))}</div>}
+</div></div>)}
+{tab==='markets' && (<div>
+<div className="controls"><button className="primary" onClick={loadQ} disabled={qL}>{qL?'Loading quotes…':'Refresh quotes'}</button><span className="hint" style={{margin:0}}>Yahoo chart API (same endpoints yfinance uses) via direct + allorigins fallback.</span></div>
+<div className="quotes">{WATCH.map(s=>{const v=quotes[s];if(!v)return <div key={s} className="quote"><div className="skel" style={{height:52}}/></div>;if(v.err)return <div key={s} className="quote"><div className="sym">{s}</div><div className="sub">failed</div></div>;const up=v.chg>=0;return <div key={s} className="quote"><div className="sym">{s}</div><div className="sub">{v.name}</div><div className="price">{Number(v.price).toFixed(2)} <span style={{fontSize:12,fontWeight:400}}>{v.cur}</span></div><span className={'chg '+(up?'up':'down')}>{up?'+':''}{v.chg.toFixed(2)} ({up?'+':''}{v.pct.toFixed(2)}%)</span><div className="sub">prev {Number(v.prev).toFixed(2)}</div></div>;})}</div>
+<div className="panel"><div className="panel-title">Per-ticker news</div><div className="hint">Jump to Finance feed for a symbol. Query syntax: <kbd>z:aapl</kbd>, <kbd>z:nvda</kbd>.</div><div className="controls">{WATCH.filter(s=>!s.includes('-')).map(s=><button key={s} className="secondary" onClick={()=>{setTab('finance');const f={label:s,q:'z:'+s.toLowerCase()};setTtQ(f);loadTT(f);}}>{s} news</button>)}</div></div>
+</div>)}
+{tab==='search' && (<div className="panel"><div className="panel-title">Search — HN Algolia + TickerTick</div>
+<form onSubmit={doSearch} style={{display:'flex',gap:10,flexWrap:'wrap',marginBottom:16}}><input type="search" placeholder="e.g. tariffs, NVDA, SpaceX…" value={q} onChange={e=>setQ(e.target.value)} style={{flex:1,minWidth:260}}/><button className="primary" disabled={sL||!q.trim()}>{sL?'Searching…':'Search'}</button></form>
+{!res?<div className="empty"><h3>Search both free APIs</h3><p>HN Algolia (instant) + TickerTick (throttled 7s).</p></div>
+:<div><div className="panel-title" style={{marginTop:6}}>Hacker News <span className="n">{res.hn.length}</span></div>
+<div className="grid" style={{marginBottom:18}}>{res.hn.map(h=>(<div className="card" key={h.objectID}><div className="meta"><span className="src">HN</span><span className="points">▲ {h.points}</span><span className="time">{h.author} · {h.created_at?.slice(0,10)}</span></div><h3 className="title"><a href={h.url||`https://news.ycombinator.com/item?id=${h.objectID}`} target="_blank" rel="noreferrer">{h.title}</a></h3><div className="card-footer"><span className="time">{h.num_comments} comments</span><a className="btn" href={`https://news.ycombinator.com/item?id=${h.objectID}`} target="_blank" rel="noreferrer">Discuss</a></div></div>))}</div>
+<div className="panel-title">TickerTick <span className="n">{res.tt.length}</span></div>
+<div className="grid">{res.tt.map(s=>(<div className="card" key={s.id}><div className="meta"><span className="src">{s.site}</span><span className="time">{relTime(s.time)}</span></div><h3 className="title"><a href={s.url} target="_blank" rel="noreferrer">{s.title}</a></h3><div className="snippet">{s.description}</div></div>))}</div></div>}
+</div>)}
+</main>
+<footer>Free APIs, no keys · <a href="https://github.com/HackerNews/API" target="_blank" rel="noreferrer">HackerNews/API ★13.5k</a> · <a href="https://github.com/ranaroussi/yfinance" target="_blank" rel="noreferrer">yfinance ★26.2k</a> · <a href="https://github.com/hczhu/TickerTick-API" target="_blank" rel="noreferrer">TickerTick-API ★145</a></footer>
+<div className="toast-wrap">{toasts.map(t=><div key={t.id} className={'toast '+t.kind}>{t.msg}</div>)}</div>
+</div>);}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
