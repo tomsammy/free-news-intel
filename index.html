@@ -103,11 +103,12 @@ const [quotes,setQuotes]=useState({});const [qL,setQL]=useState(false);
 const [q,setQ]=useState('');const [res,setRes]=useState(null);const [sL,setSL]=useState(false);
 const [st,setSt]=useState({hn:'loading',tt:'loading',y:'loading'});
 const [toasts,setToasts]=useState([]);
+const [sig,setSig]=useState(null);
 const toast=useCallback((msg,kind='info')=>{const id=Date.now()+Math.random();setToasts(p=>[...p,{id,msg,kind}]);setTimeout(()=>setToasts(p=>p.filter(t=>t.id!==id)),4500);},[]);
 const loadHN=useCallback(async(kind)=>{setHnL(true);setSt(s=>({...s,hn:'loading'}));try{const ids=await jget(`${HN_BASE}/${kind||hnKind}.json`);const items=await hnItems(ids,24);setHn(items);setSt(s=>({...s,hn:'ok'}));}catch(e){setSt(s=>({...s,hn:'err'}));toast('HN failed: '+e.message,'err');}finally{setHnL(false);};},[hnKind,toast]);
 const loadTT=useCallback(async(feed)=>{const f=feed||ttQ;setTtL(true);setSt(s=>({...s,tt:'loading'}));try{const d=await ttGet(`/feed?q=${encodeURIComponent(f.q)}&n=30`);setTt(d.stories||[]);setSt(s=>({...s,tt:'ok'}));}catch(e){setSt(s=>({...s,tt:'err'}));toast('TickerTick throttled — wait 30s','err');}finally{setTtL(false);};},[ttQ,toast]);
 const loadQ=useCallback(async()=>{setQL(true);setSt(s=>({...s,y:'loading'}));const out={};for(const s of WATCH){try{const d=await yahooChart(s);const m=d.chart.result[0].meta;const qq=d.chart.result[0].indicators.quote[0];const closes=(qq.close||[]).filter(x=>x!=null);const prev=m.chartPreviousClose||m.previousClose||closes[closes.length-2];const price=m.regularMarketPrice;out[s]={price,prev,chg:price-prev,pct:(price-prev)/prev*100,name:m.longName||m.shortName||s,cur:m.currency||'USD'};}catch(e){out[s]={err:true};}}setQuotes(out);const ok=Object.values(out).some(v=>!v.err);setSt(s=>({...s,y:ok?'ok':'err'}));setQL(false);if(!ok)toast('Yahoo blocked — proxy also failed','err');},[toast]);
-useEffect(()=>{loadHN('topstories');loadTT(TT_FEEDS[0]);loadQ();},[]);
+useEffect(()=>{loadHN('topstories');loadTT(TT_FEEDS[0]);loadQ();jget('./signals.json').then(setSig).catch(()=>{});},[]);
 const doSearch=async(e)=>{e&&e.preventDefault();if(!q.trim())return;setSL(true);try{const a=await jget(`${HN_ALGOLIA}/search?query=${encodeURIComponent(q)}&tags=story&hitsPerPage=12`).catch(()=>({hits:[]}));let ttRes=[];try{const d=await ttGet(`/feed?q=${encodeURIComponent(q)}&n=12`);ttRes=d.stories||[];}catch(err){toast('TickerTick search throttled — HN only','err');}setRes({hn:a.hits||[],tt:ttRes});}catch(err){toast('Search failed','err');}finally{setSL(false);}};
 return (<div className="app">
 <header><div className="header-inner">
@@ -117,6 +118,7 @@ return (<div className="app">
 <button className={'tab'+(tab==='finance'?' active':'')} onClick={()=>setTab('finance')}>Finance news</button>
 <button className={'tab'+(tab==='markets'?' active':'')} onClick={()=>setTab('markets')}>Markets</button>
 <button className={'tab'+(tab==='search'?' active':'')} onClick={()=>setTab('search')}>Search</button>
+<button className={'tab'+(tab==='signals'?' active':'')} onClick={()=>setTab('signals')}>Signals</button>
 </div></div></header>
 <main>
 <div className="sources-bar">
@@ -144,6 +146,12 @@ return (<div className="app">
 <div className="controls"><button className="primary" onClick={loadQ} disabled={qL}>{qL?'Loading quotes…':'Refresh quotes'}</button><span className="hint" style={{margin:0}}>Yahoo chart API (same endpoints yfinance uses) via direct + allorigins fallback.</span></div>
 <div className="quotes">{WATCH.map(s=>{const v=quotes[s];if(!v)return <div key={s} className="quote"><div className="skel" style={{height:52}}/></div>;if(v.err)return <div key={s} className="quote"><div className="sym">{s}</div><div className="sub">failed</div></div>;const up=v.chg>=0;return <div key={s} className="quote"><div className="sym">{s}</div><div className="sub">{v.name}</div><div className="price">{Number(v.price).toFixed(2)} <span style={{fontSize:12,fontWeight:400}}>{v.cur}</span></div><span className={'chg '+(up?'up':'down')}>{up?'+':''}{v.chg.toFixed(2)} ({up?'+':''}{v.pct.toFixed(2)}%)</span><div className="sub">prev {Number(v.prev).toFixed(2)}</div></div>;})}</div>
 <div className="panel"><div className="panel-title">Per-ticker news</div><div className="hint">Jump to Finance feed for a symbol. Query syntax: <kbd>z:aapl</kbd>, <kbd>z:nvda</kbd>.</div><div className="controls">{WATCH.filter(s=>!s.includes('-')).map(s=><button key={s} className="secondary" onClick={()=>{setTab('finance');const f={label:s,q:'z:'+s.toLowerCase()};setTtQ(f);loadTT(f);}}>{s} news</button>)}</div></div>
+</div>)}
+{tab==='signals' && (<div className="panel"><div className="panel-title">Daily signals <span className="n">{sig?('updated '+sig.generated_at.slice(0,10)+' · '+sig.sentiment_backend):'no data yet'}</span></div>
+<div className="hint">Built daily by GitHub Actions: TickerTick news → FinBERT sentiment → next-day correlation + SPY gated backtest. Research only, not advice. Hit-rate/corr unlock after 30 days of history.</div>
+{!sig?<div className="empty"><h3>No signals yet</h3><p>Run the workflow once: Actions → Daily signals → Run workflow.</p></div>
+:<div><div className="quotes">{Object.entries(sig.tickers).map(([t,v])=>{const up=(v.sentiment||0)>=0;return <div key={t} className="quote"><div className="sym">{t}</div><div className="price">{v.sentiment>=0?'+':''}{Number(v.sentiment).toFixed(2)}</div><span className={'chg '+(up?'up':'down')}>{v.n} stories</span><div className="sub">{v.price!=null?('$'+v.price+' · '):''}hit-rate {v.hit_rate==null?'—':Math.round(v.hit_rate*100)+'%'} · corr {v.corr==null?'—':Number(v.corr).toFixed(2)} · {v.status}</div></div>;})}</div>
+<div className="hint">SPY gated backtest (long only when prev-day sentiment &gt; 0.05): {sig.backtest.status==='ok'?('buy&hold '+sig.backtest.buy_hold_pct+'% vs gated '+sig.backtest.gated_pct+'% over '+sig.backtest.days+' days, '+sig.backtest.trades+' trades'):('collecting — '+sig.backtest.days+' days so far')}. {sig.disclaimer}</div></div>}
 </div>)}
 {tab==='search' && (<div className="panel"><div className="panel-title">Search — HN Algolia + TickerTick</div>
 <form onSubmit={doSearch} style={{display:'flex',gap:10,flexWrap:'wrap',marginBottom:16}}><input type="search" placeholder="e.g. tariffs, NVDA, SpaceX…" value={q} onChange={e=>setQ(e.target.value)} style={{flex:1,minWidth:260}}/><button className="primary" disabled={sL||!q.trim()}>{sL?'Searching…':'Search'}</button></form>

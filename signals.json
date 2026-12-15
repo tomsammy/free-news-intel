@@ -1,0 +1,56 @@
+{
+  "generated_at": "2026-12-15T07:32:16.519483+00:00",
+  "sentiment_backend": "lexicon",
+  "tickers": {
+    "AAPL": {
+      "sentiment": -0.0556,
+      "n": 30,
+      "price": 332.67,
+      "paired_days": 0,
+      "hit_rate": null,
+      "corr": null,
+      "status": "collecting"
+    },
+    "MSFT": {
+      "sentiment": -0.012,
+      "n": 30,
+      "price": 428.19,
+      "paired_days": 0,
+      "hit_rate": null,
+      "corr": null,
+      "status": "collecting"
+    },
+    "NVDA": {
+      "sentiment": -0.1333,
+      "n": 30,
+      "price": 123.62,
+      "paired_days": 0,
+      "hit_rate": null,
+      "corr": null,
+      "status": "collecting"
+    },
+    "TSLA": {
+      "sentiment": 0.2111,
+      "n": 30,
+      "price": 362.57,
+      "paired_days": 0,
+      "hit_rate": null,
+      "corr": null,
+      "status": "collecting"
+    },
+    "SPY": {
+      "sentiment": -0.1,
+      "n": 30,
+      "price": 697.43,
+      "paired_days": 0,
+      "hit_rate": null,
+      "corr": null,
+      "status": "collecting"
+    }
+  },
+  "backtest": {
+    "status": "collecting",
+    "days": 0
+  },
+  "disclaimer": "Research only, not investment advice. Sentiment correlates with coverage, not with future returns."
+}

@@ -34,6 +34,23 @@ npx vercel        # first run links/creates the project
 npx vercel --prod # ship to production
 ```
 
+## Step 2 — Daily signals pipeline (FinBERT sentiment + backtest)
+
+`.github/workflows/signals.yml` runs weekdays 22:00 UTC (plus manual
+**Actions → Daily signals → Run workflow**):
+
+1. `signals/fetch.py` — TickerTick (`z:all` + per-ticker, 8s throttle) + HN
+2. `signals/sentiment.py` — `ProsusAI/finbert` (`★2.3k`) via Hugging Face;
+   lexicon fallback keeps the workflow green if the model can't load
+3. `signals/run.py` — yfinance prices, rolling `signals/history.json`
+   (120d cap), no-look-ahead pairing (day-T return vs day-T-1 sentiment),
+   Pearson corr + directional hit-rate, SPY gated backtest (`backtesting.py`)
+4. Commits `signals.json` + `signals/history.json` — the UI's **Signals**
+   tab reads `./signals.json` (same origin, works on Vercel static)
+
+Status is `collecting` until 30 paired days accumulate; backtest honesty
+over impressiveness. Research only, not investment advice.
+
 ## Custom domain (later)
 
 Vercel → Project → Settings → Domains → Add your domain, then add the
