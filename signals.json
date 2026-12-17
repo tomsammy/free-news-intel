@@ -1,47 +1,47 @@
 {
-  "generated_at": "2026-12-16T09:42:14.506128+00:00",
+  "generated_at": "2026-12-17T02:01:07.815939+00:00",
   "sentiment_backend": "finbert",
   "tickers": {
     "AAPL": {
-      "sentiment": 0.042,
+      "sentiment": 0.0297,
       "n": 30,
-      "price": 332.67,
+      "price": 327.68,
       "paired_days": 0,
       "hit_rate": null,
       "corr": null,
       "status": "collecting"
     },
     "MSFT": {
-      "sentiment": -0.1545,
+      "sentiment": -0.1256,
       "n": 30,
-      "price": 428.19,
+      "price": 422.28,
       "paired_days": 0,
       "hit_rate": null,
       "corr": null,
       "status": "collecting"
     },
     "NVDA": {
-      "sentiment": -0.3815,
+      "sentiment": -0.0957,
       "n": 30,
-      "price": 123.62,
+      "price": 119.22,
       "paired_days": 0,
       "hit_rate": null,
       "corr": null,
       "status": "collecting"
     },
     "TSLA": {
-      "sentiment": -0.0096,
+      "sentiment": -0.1198,
       "n": 30,
-      "price": 362.57,
+      "price": 366.18,
       "paired_days": 0,
       "hit_rate": null,
       "corr": null,
       "status": "collecting"
     },
     "SPY": {
-      "sentiment": -0.1068,
+      "sentiment": -0.1223,
       "n": 30,
-      "price": 697.43,
+      "price": 688.57,
       "paired_days": 0,
       "hit_rate": null,
       "corr": null,
@@ -50,7 +50,7 @@
   },
   "backtest": {
     "status": "collecting",
-    "days": 0
+    "days": 1
   },
   "disclaimer": "Research only, not investment advice. Sentiment correlates with coverage, not with future returns."
 }
