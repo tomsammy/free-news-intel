@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-29T04:06:32.966105+00:00",
+  "generated_at": "2026-12-30T02:22:13.153628+00:00",
   "sentiment_backend": "finbert",
   "tickers": {
     "AAPL": {
-      "sentiment": -0.0533,
+      "sentiment": -0.1476,
       "n": 30,
       "price": 343.76,
       "paired_days": 5,
@@ -12,7 +12,7 @@
       "status": "collecting"
     },
     "MSFT": {
-      "sentiment": -0.0326,
+      "sentiment": -0.2171,
       "n": 30,
       "price": 463.73,
       "paired_days": 5,
@@ -21,7 +21,7 @@
       "status": "collecting"
     },
     "NVDA": {
-      "sentiment": -0.3523,
+      "sentiment": -0.1705,
       "n": 30,
       "price": 141.85,
       "paired_days": 5,
@@ -30,7 +30,7 @@
       "status": "collecting"
     },
     "TSLA": {
-      "sentiment": -0.0312,
+      "sentiment": -0.0214,
       "n": 30,
       "price": 385.83,
       "paired_days": 5,
@@ -39,7 +39,7 @@
       "status": "collecting"
     },
     "SPY": {
-      "sentiment": 0.0962,
+      "sentiment": 0.0477,
       "n": 30,
       "price": 738.58,
       "paired_days": 5,
